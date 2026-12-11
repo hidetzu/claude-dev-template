@@ -61,6 +61,8 @@ CLAUDE.md                        skeleton. ⚠ every FILL IN is a claim only the
     verification.md              the three tiers, partial runs, PASS / FAIL / NOT-VERIFIED
     owner-decisions.md           decide yourself vs. ask, ready-for-ai
     git.md                       commits, permission, forbidden operations, what never goes public
+    roles.md                     ⚠ optional. who claims, dispatches, reviews and merges when work is split across
+                                 sessions. ⚠ an exception (§3): one project
   skills/
     issue-ready/                 can this issue be handed over at all
     issue-work/                  issue -> plan -> implement -> verify -> review -> PR
@@ -68,10 +70,17 @@ CLAUDE.md                        skeleton. ⚠ every FILL IN is a claim only the
     change-review/               is the change inside scope and inside the rules
     visual-decision/             ⚠ make an owner decision answerable by looking.
                                  ⚠ contract only — the capture tooling is the project's (§3)
-  hooks/                         ask-slack (AskUserQuestion -> Slack -> the answer back), telemetry
+    issue-claim/                 ⚠ roles layer. take an issue before starting; scripts/claim.sh
+    dispatch/                    ⚠ roles layer. overlap check, claim, brief a worker; scripts/brief.sh
+    pr-handoff/                  ⚠ roles layer. worker's commit -> PR -> merge; scripts/pr-open.sh, pr-merge.sh
+  hooks/                         ask-slack (AskUserQuestion -> Slack -> the answer back), telemetry,
+                                 subagent-leftovers (⚠ roles layer: a worker may not end with processes running)
   tools/docs-check.mjs           holds the documents to what they say about themselves.
                                  ⚠ --list names the cases, --only= runs one
   tools/telemetry-eval.mjs       reads the telemetry. ⚠ observation only, it scores nothing
+  tools/worker-leftovers.sh      ⚠ roles layer. lists what a worker left running; stops nothing
+  tools/roles-selftest.sh        ⚠ roles layer. runs the scripts against a stand-in `gh`, each with a case that must refuse
+  roles.conf                     ⚠ roles layer. MERGE_AUTHORITY (default owner), default branch, PR headings
   settings.json                  wires the hooks up
 docs/
   SPEC.md                        skeleton. what may be claimed
@@ -95,11 +104,11 @@ node .claude/tools/docs-check.mjs --only=links
 ```
 
 ⚠ **It announces its own count, and the count is never written down** (`rules/evidence.md`).
-The other two cases hold documents to rules that would otherwise be promises: every relative
+The cases other than the telemetry one hold documents to rules that would otherwise be promises: every relative
 link in the markdown resolves, and ⚠ **no count is written into `docs/SPEC.md`.**
 
 ⚠ **This is not this project's verification.** ⚠ **That is `.claude/skills/verify/SKILL.md`, and
-every project still writes its own** (§3). ⚠ **These three cases assert only what this template
+every project still writes its own** (§3). ⚠ **These cases assert only what this template
 can claim about any copy of itself.**
 
 ---
@@ -119,11 +128,12 @@ can claim about any copy of itself.**
 | ⚠ **the AI applying `ready-for-ai` itself** | ⚠ **it is here** | ⚠ **The second exception, and it is recorded as one.** ⚠ **It has run in one project, not two** (§3-1). ⚠ **What travelled is the contract — the conditions, the re-check before work, and the gate moving to the merge. ⚠ The step that applies and records the label stayed behind**, the same split again |
 | ⚠ **the review-convergence clauses** — `change-review` § 0 (a fresh context), § 1 (re-review the delta), § 6 (`Pre-existing`, the class not the instance, every finding answered); `loop-controller` § 6 (Testing / Risk / How to revert / Findings) and § 7 (the approved SHA); `git.md` (merge permission covers one commit) | ⚠ **it is here** | ⚠ **An exception, and the weakest: it has run in no project.** ⚠ **It came from outside** — an external write-up of how one team reviews its own PRs ([claude.dev/blog/solving-code-review-at-anthropic](https://claude.dev/blog/solving-code-review-at-anthropic/)). ⚠ **What travelled is the grounds, each stated in general terms where the clause is.** ⚠ **The write-up's numbers are that team's, on that team's PRs, ⚠ and none of them is claimed here.** ⚠ **The owner chose, on 2026-10-18, to admit it as an exception rather than hold it as a v0.2 candidate**, ⚠ **and confirmed that a `Blocking` finding answered `Declined` goes to the owner (`HUMAN-DECISION`) rather than closing on its reason** |
 | ⚠ **`variants/spec-roadmap/`** | ⚠ **it is here** | ⚠ **An exception, and it is recorded as one.** ⚠ **It has run in one project, not two, and that project is not public**, ⚠ **so nothing it produced can be cited here.** ⚠ **What travelled is the shape — the document set, Roadmap → Theme → Steering, and four commands (`new-theme`, `spec-review`, `impl-review`, `doc-sync`). ⚠ That project's own documents stayed behind**, ⚠ **and the two that came are skeletons.** ⚠ **It is kept apart under `variants/` because nothing at the top level reads `doc/` or `.steering/`**, ⚠ **so adopting the template does not adopt it.** ⚠ **The owner chose, on 2026-11-01, to admit it as an exception** |
+| ⚠ **the roles layer** — `rules/roles.md`, `issue-claim`, `dispatch`, `pr-handoff`, `roles.conf`, the `SubagentStop` hook, `tools/worker-leftovers.sh`, `tools/roles-selftest.sh` | ⚠ **it is here** | ⚠ **An exception, and it is recorded as one.** ⚠ **It has run in one project, not two** (`my-os`, a hobby OS, from which it was ported on 2026-12-12), ⚠ **and it ran there with the merge done by a dispatcher on a reviewer's verdict.** ⚠ **What travelled is the contract and the scripts' shape — one claim per issue, an overlap check before parallel work, a PR opened without force push, a merge bound to one head SHA, a worker that may not end with processes running.** ⚠ **What stayed behind is that project's machinery** (emulator seats, execution slots, a second automated reviewer, its Mac and hardware runs, its terminology table). ⚠ **The template's default is unchanged: `MERGE_AUTHORITY=owner`**, ⚠ **so a project that adopts nothing here, or adopts this and leaves the default, merges exactly as before.** ⚠ **Choosing `dispatcher` moves the human gate off the merge; `rules/roles.md` says what that costs.** ⚠ **The owner chose, on 2026-12-12, to admit it as an exception.** ⚠ **The scripts were checked here with a stand-in for `gh` (`tools/roles-selftest.sh`); ⚠ they have not been run against a real repository from this template** |
 | tcpip-stack's `c.md`, `layers.md` | yes | One domain only |
 | A `LICENSE` | ⚠ **no** | ⚠ **Not chosen yet.** ⚠ **Until it is, nobody outside can rely on being allowed to copy this** |
 
 ⚠ **Nothing in this repository claims to have been proven anywhere except in those two projects.**
-⚠ **Two rows are weaker still: they have run in one.** ⚠ **The review-convergence row is weaker
+⚠ **Several rows are weaker still: they have run in one.** ⚠ **The review-convergence row is weaker
 again: it has run in none, and it names where it came from instead.** ⚠ **The rows above say so, and they are the only rows
 that have to.**
 ⚠ **A third project adopting anything here is a third data point, not a confirmation.**
@@ -163,7 +173,11 @@ right thing, the template is wrong, and the fix comes here naming the project it
    even is differs by domain (a screen, a diagram, a captured trace, a sample of the output).
 4. Add the rule files this domain needs, and list them in
    [`rules/README.md`](.claude/rules/README.md). ⚠ **Each states its grounds.**
-5. ⚠ **Leave `CLAUDE.md` §9 empty.** ⚠ **It fills up with what this project pays for, and
+5. ⚠ **Optional: the roles layer** ([`rules/roles.md`](.claude/rules/roles.md)), only if work is split across
+   sessions. ⚠ **Read its first paragraph: it has run in one project.** Then fill in `.claude/roles.conf`
+   (`OVERLAP_FILES`, and `MERGE_AUTHORITY` only if you mean to leave `owner`) and run
+   `.claude/tools/roles-selftest.sh`. ⚠ **A project that skips this loses nothing.**
+6. ⚠ **Leave `CLAUDE.md` §9 empty.** ⚠ **It fills up with what this project pays for, and
    nothing else** — ⚠ **never with a row carried over from here.**
 
 ⚠ **The hooks need `node`.** `ask-slack.mjs` reads its Slack credentials from the environment and
