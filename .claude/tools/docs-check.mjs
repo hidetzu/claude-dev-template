@@ -18,7 +18,7 @@
 //
 // Exit: 0 when every case that ran passed, 1 otherwise.
 
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, statSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
@@ -79,6 +79,39 @@ const CASES = [
       return ignored
         ? { ok: true, said: `.gitignore ignores what telemetry-dir.mjs builds (both say ${line})` }
         : { ok: false, said: `telemetry-dir.mjs builds ${line}, and .gitignore has no such line — the telemetry would enter git` };
+    },
+  },
+  {
+    name: "roles-wiring",
+    // ⚠ Grounds: the roles layer is three skills, two scripts' worth of hooks and a settings file that
+    //   name each other by path. ⚠ A rename that misses one leaves a skill telling the reader to run a
+    //   script that is not there, or a hook that never fires, and nothing announces either.
+    //   ⚠ Also holds MERGE_AUTHORITY to the two values the rules define: a typo must not read as "owner".
+    run() {
+      const problems = [];
+      const refs = new Set();
+      for (const f of markdownFiles()) {
+        for (const m of read(f).matchAll(/\.claude\/(?:skills|hooks|tools)\/[\w.\/-]*[\w-]\.(?:sh|mjs)\b/g)) refs.add(m[0]);
+      }
+      for (const r of refs) {
+        const abs = join(ROOT, r);
+        if (!existsSync(abs)) problems.push(`${r} is named in a document and does not exist`);
+        else if ((statSync(abs).mode & 0o111) === 0) problems.push(`${r} exists and is not executable`);
+      }
+      const settings = JSON.parse(read(".claude/settings.json"));
+      for (const [event, groups] of Object.entries(settings.hooks ?? {})) {
+        for (const g of groups) for (const h of g.hooks ?? []) {
+          const rel = (h.command ?? "").replace("${CLAUDE_PROJECT_DIR}/", "");
+          if (!existsSync(join(ROOT, rel))) problems.push(`settings.json: ${event} runs ${rel}, which does not exist`);
+        }
+      }
+      if (existsSync(join(ROOT, ".claude/roles.conf"))) {
+        const m = /^MERGE_AUTHORITY=(\S*)\s*$/m.exec(read(".claude/roles.conf"));
+        if (!m || !["owner", "dispatcher"].includes(m[1])) problems.push(`roles.conf: MERGE_AUTHORITY must be owner or dispatcher (it is ${m ? JSON.stringify(m[1]) : "missing"})`);
+      }
+      return problems.length
+        ? { ok: false, said: `${problems.length} wiring problem(s):\n      ` + problems.join("\n      ") }
+        : { ok: true, said: `every script a document names exists and is executable (${refs.size} named), every hook in settings.json exists, MERGE_AUTHORITY is a defined value` };
     },
   },
   {

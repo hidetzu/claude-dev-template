@@ -30,6 +30,12 @@
     fix, a rebase, a merged-in default branch, a hand-resolved conflict — is something they did
     not read.** ⚠ **Any new commit voids the permission; ask again.**
   - ⚠ **Used standalone, every skill still takes permission every time.** Nothing is weakened.
+  - ⚠ **One project-level choice changes who gives the merge permission, and nothing else about it.**
+    ⚠ **With `MERGE_AUTHORITY=dispatcher` (`.claude/roles.conf`), the reviewer's verdict on one head
+    SHA is the permission, not the owner's answer** ([`roles.md`](roles.md) says what that costs).
+    ⚠ **The permission still covers one SHA, CI must still be entirely green, and `--auto`,
+    merge queues and `--admin` are still forbidden.** ⚠ **The default is `owner`, and a project that
+    never opens `roles.md` is unaffected.**
 
 ## ⚠ Never do these without being told
 
