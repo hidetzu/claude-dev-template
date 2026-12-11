@@ -35,8 +35,10 @@ const stripMarkdown = (s) => s
   .replace(/<!--[\s\S]*?-->/g, "");
 
 const markdownFiles = () =>
-  execFileSync("git", ["ls-files", "*.md"], { cwd: ROOT, encoding: "utf8" })
-    .trim().split("\n").filter(Boolean);
+  // ⚠ `-z`: by default git quotes a non-ASCII name ("\345\217...") and opening that path fails. It passes on a machine
+  //   with `core.quotepath=false` and fails on one without, so it can look fine locally and fail in CI.
+  execFileSync("git", ["ls-files", "-z", "*.md"], { cwd: ROOT, encoding: "utf8" })
+    .split("\0").filter(Boolean);
 
 // ── the cases ──────────────────────────────────────────────────────────────
 // Each returns { ok, said } — `said` is what gets printed either way, so a pass
