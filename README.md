@@ -113,6 +113,16 @@ can claim about any copy of itself.**
 
 ---
 
+### Optional: review an existing PR
+
+Use [pr-review](.claude/skills/pr-review/SKILL.md) as a one-PR pilot with Claude Code or Codex.
+It returns a draft for the Dispatcher, including for PRs written outside the worker queue.
+It does not participate in the merge gate.
+Run `node .claude/tools/pr-review-selftest.mjs` for the collector checks with a stand-in `gh`.
+Live cross-engine operation is not yet verified.
+
+---
+
 ## 3. What is deliberately not here
 
 ⚠ **A gap named here is a decision.** ⚠ **An unnamed gap is just something not done yet.**

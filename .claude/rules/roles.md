@@ -167,6 +167,12 @@ git submodule status
   open PR ("which should go first" is the dispatcher's call).
 - ⚠ **Never edits, commits, pushes, merges or relabels.** ⚠ **The only thing it writes is that comment.**
 
+## Optional draft review of an existing PR
+
+The Dispatcher may send one explicitly requested PR, including someone else's, to
+[pr-review](../skills/pr-review/SKILL.md). That skill owns the shared Claude Code / Codex handoff
+and draft report. It is separate from the worker merge gate above.
+
 ## ⚠ Never put into the template
 
 ```text
