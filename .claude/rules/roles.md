@@ -51,7 +51,8 @@ the only value the rest of this template assumes.**
 | The merge is the one human gate (`loop-controller` § 7). The owner approves **one head SHA**. | The reviewer's verdict on **one head SHA** is the gate. The owner is not asked at the merge. |
 | `pr-merge.sh` needs `--owner-approved <sha>` equal to the head. | `pr-merge.sh` needs a `review:` line for the head. |
 
-⚠ **Both bind the permission to one SHA, and both end in `gh pr merge --match-head-commit`.**
+⚠ **Both bind the permission to one SHA, and both end in a merge that is refused unless the head is
+still that SHA.**
 ⚠ **Grounds** (`git.md`): what was read is what was approved; a commit pushed after is not read.
 ⚠ **Both refuse a PR whose CI is not entirely green.**
 
@@ -61,8 +62,8 @@ the only value the rest of this template assumes.**
   now merges unasked.** ⚠ **The owner's attention goes to design, permissions and rules, never to the
   merge.**
 - ⚠ **`--owner-approved` is a statement by the caller.** ⚠ **Nothing proves the owner said it.** ⚠ **The
-  wall is that it must equal the head, and that `gh` refuses the merge if the head moved.**
-- ⚠ **The reviewer's verdict comes from the same GitHub account as everything else.** ⚠ **It is told
+  wall is that it must equal the head, and that the merge is refused if the head moved.**
+- ⚠ **Where the reviewer's verdict comes from the same account as everything else,** ⚠ **it is told
   apart by shape only** (`pr-merge.sh`'s comment). ⚠ **That is a convention, not an identity.**
 
 ⚠ **Choosing `dispatcher` is a decision recorded in `docs/adr/`, with who decided and when.**
@@ -117,7 +118,7 @@ next:       what to do first
 ⚠ **A worker is started by the dispatcher with `.claude/skills/dispatch/scripts/brief.sh`'s output.**
 ⚠ **The brief names this file; it does not restate it.**
 
-- MUST: read `gh issue view N --comments` first.
+- MUST: read the issue, body and every comment, first.
 - MUST: work in its own worktree, on the branch the brief names.
 - MUST NOT: claim or release (the dispatcher holds the claim), merge, comment on the PR, ask the reviewer.
 - MUST: for a fix, show the check failing **before** the change (the negative control).
