@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 
 const to = join(process.env.CLAUDE_CONFIG_DIR ?? join(homedir(), ".claude"), "roles");
 mkdirSync(to, { recursive: true });
-for (const file of ["start-role.mjs", "roles.md"]) {
+for (const file of ["start-role.mjs", "checkout.mjs", "repos.mjs", "roles.md"]) {
   const from = fileURLToPath(new URL(file, import.meta.url));
   const dest = join(to, file);
   if (file === "roles.md" && existsSync(dest) && !process.argv.includes("--force")
