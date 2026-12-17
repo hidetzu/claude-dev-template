@@ -23,7 +23,7 @@
   - ⚠ **Merge is never included.** ⚠ **The AI enters the loop on its own** — ⚠ **it applies
     `ready-for-ai` itself** (`rules/owner-decisions.md`) — ⚠ **so the merge is where the human
     enters, and permission for it is taken every single time.**
-    ⚠ **Auto-merge (`--auto`), merge queues, and merges that bypass protection (`--admin`) are
+    ⚠ **Auto-merge, merge queues, and merges that bypass protection are
     forbidden outright.** ⚠ **Never merge on red or in-progress CI.**
   - ⚠ **Permission to merge covers the commit the owner was shown, and nothing after it.**
     ⚠ **Grounds: the owner approved what they read.** ⚠ **A commit pushed after the question — a
@@ -33,8 +33,8 @@
   - ⚠ **One project-level choice changes who gives the merge permission, and nothing else about it.**
     ⚠ **With `MERGE_AUTHORITY=dispatcher` (`.claude/roles.conf`), the reviewer's verdict on one head
     SHA is the permission, not the owner's answer** ([`roles.md`](roles.md) says what that costs).
-    ⚠ **The permission still covers one SHA, CI must still be entirely green, and `--auto`,
-    merge queues and `--admin` are still forbidden.** ⚠ **The default is `owner`, and a project that
+    ⚠ **The permission still covers one SHA, CI must still be entirely green, and auto-merge,
+    merge queues and protection bypass are still forbidden.** ⚠ **The default is `owner`, and a project that
     never opens `roles.md` is unaffected.**
 
 ## ⚠ Never do these without being told
@@ -81,7 +81,7 @@ does not get re-reviewed when it does.**
 ### ⚠ If it is already written, there are two places to erase, and one is not enough
 
 ```text
-GitHub side    PR body, issue body, comments      ⚠ fixable with gh
+hosting side   PR body, issue body, comments      ⚠ editable in place
 git history    commit bodies                      ⚠ needs a rewrite and a force push
 ```
 
